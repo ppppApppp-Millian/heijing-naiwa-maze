@@ -1984,7 +1984,7 @@
 
     function playLaugh() {
       if (!enabled) return;
-      // Fallback only: the victory dialog plays naiwa_laugh_alpha.webm (background-free original clip + original laughter).
+      // Fallback only: the victory dialog plays naiwa_laugh_repaired.webm (original motion with filled yellow blocks + original laughter).
       playSynthesizedLaughFallback();
     }
 
@@ -3440,7 +3440,7 @@
     cacheElements();
     naiwaSprite = new Image();
     naiwaSprite.onerror = function () { naiwaSpriteFailed = true; };
-    naiwaSprite.src = 'assets/naiwa_maze.png?v=20261216-naiwa29';
+    naiwaSprite.src = 'assets/naiwa_maze.png?v=20261216-naiwa30';
     progress = loadProgress();
     audio = createAudioEngine();
     audio.setEnabled(progress.soundOn);

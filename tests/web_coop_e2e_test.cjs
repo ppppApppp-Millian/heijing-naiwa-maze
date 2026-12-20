@@ -360,30 +360,26 @@ function codeMeta(code) {
   assert.strictEqual(wonAgain.game.won, true, 'win modal stays open');
   assert.strictEqual(await evalJS("window.HeijingCoop.runtime.getState().progress.unlocked"), 2, 'win recorded');
   const laugh = await evalJS("window.HeijingCoop.runtime.getLaughVideoState()");
-  assert(laugh && laugh.src.includes('naiwa_laugh_alpha.webm'), 'coop win keeps the original naiwa laughter audio track');
-  assert.strictEqual(laugh.paused, false, 'coop win laughter audio plays');
+  assert(laugh && laugh.src.includes('naiwa_laugh_repaired.webm'), 'coop win uses the repaired original naiwa laughter clip');
+  assert.strictEqual(laugh.paused, false, 'coop win original video action plays');
   assert.strictEqual(laugh.muted, false, 'coop win keeps original sound');
-  assert(laugh.duration > 5.0 && laugh.error === 0, 'coop win laughter audio loaded');
-  await waitFor("window.HeijingNaiwaMotion && window.HeijingNaiwaMotion.getState().entries[1].sourceReady && window.HeijingNaiwaMotion.getState().entries[1].framesDrawn >= 3", 3500);
-  const coopMotion = await evalJS("window.HeijingNaiwaMotion.getState().entries[1]");
-  const coopWinCanvas = await evalJS(`(() => {
-    const cv = document.querySelector('#coop-win-naiwa-motion');
-    const st = getComputedStyle(cv);
-    const dog = document.querySelector('#coop-celebrate-dog');
-    const vid = getComputedStyle(document.querySelector('#coop-laugh-video'));
-    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
-    let solid = 0, edgeOpaque = 0;
-    for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {
-      const i = (y * cv.width + x) * 4, a = d[i + 3];
-      if (a > 24) solid++;
-      if ((x === 0 || y === 0 || x === cv.width - 1 || y === cv.height - 1) && a > 0) edgeOpaque++;
+  assert(laugh.duration > 5.0 && laugh.videoWidth === 380 && laugh.videoHeight === 480 && laugh.error === 0, 'coop win repaired video and audio loaded');
+  assert(laugh.currentTime > 0.12, 'coop win repaired clip advances after victory');
+  const coopVideo = await evalJS(`(() => {
+    const v = document.querySelector('#coop-laugh-video'), st = getComputedStyle(v), dog = document.querySelector('#coop-celebrate-dog');
+    const c = document.createElement('canvas'); c.width = 380; c.height = 480; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, 380, 480);
+    const d = x.getImageData(0, 0, 380, 480).data; let opaque = 0, warm = 0, edgeOpaque = 0;
+    for (let y = 0; y < 480; y++) for (let xx = 0; xx < 380; xx++) {
+      const i = (y * 380 + xx) * 4, r = d[i], g = d[i+1], b = d[i+2], a = d[i+3];
+      if ((xx === 0 || y === 0 || xx === 379 || y === 479) && a > 0) edgeOpaque++;
+      if (a > 128) { opaque++; if (r > 120 && r > g + 8 && r > b + 30) warm++; }
     }
-    return { display: st.display, opacity: st.opacity, bg: st.backgroundColor, animation: st.animationName, width: cv.width, height: cv.height, cssHeight: Math.round(cv.getBoundingClientRect().height), solid, edgeOpaque, dogVisible: !!dog && getComputedStyle(dog).display !== 'none', videoOpacity: vid.opacity };
+    const rect = v.getBoundingClientRect();
+    return { display: st.display, opacity: st.opacity, bg: st.backgroundColor, border: st.borderTopWidth, cssW: Math.round(rect.width), cssH: Math.round(rect.height), opaque, warm, edgeOpaque, dogVisible: !!dog && getComputedStyle(dog).display !== 'none' };
   })()`);
-  assert(coopMotion.open && coopMotion.sourceReady && coopMotion.naturalWidth === 641 && coopMotion.naturalHeight === 1226 && coopMotion.framesDrawn >= 3 && coopMotion.lastFrame >= 0, 'coop win runs the original-clip motion on the complete 奶娃照片 cutout: ' + JSON.stringify(coopMotion));
-  assert(coopWinCanvas.display === 'block' && coopWinCanvas.opacity === '1' && coopWinCanvas.bg === 'rgba(0, 0, 0, 0)' && coopWinCanvas.animation === 'none' && coopWinCanvas.width === 380 && coopWinCanvas.height === 480 && coopWinCanvas.cssHeight >= 195 && coopWinCanvas.cssHeight <= 290, 'coop settlement shows the opaque-free motion canvas at a complete visible size: ' + JSON.stringify(coopWinCanvas));
-  assert(coopWinCanvas.solid > 18000 && coopWinCanvas.edgeOpaque === 0, 'coop canvas paints the full golden 奶娃 without clipping any edge: ' + JSON.stringify({ solid: coopWinCanvas.solid, edgeOpaque: coopWinCanvas.edgeOpaque }));
-  assert(coopWinCanvas.dogVisible && coopWinCanvas.videoOpacity === '0', '奶狗 still celebrates beside the repaired 奶娃, while the old video picture stays hidden');
+  assert(coopVideo.display === 'block' && coopVideo.opacity === '1' && coopVideo.bg === 'rgba(0, 0, 0, 0)' && coopVideo.border === '0px' && coopVideo.cssW >= 150 && coopVideo.cssH >= 200, 'coop settlement visibly shows the repaired original video at a complete size: ' + JSON.stringify(coopVideo));
+  assert(coopVideo.opaque >= 37000 && coopVideo.warm >= 20000 && coopVideo.edgeOpaque === 0, 'coop video character keeps the full yellow body with no clipped or missing blocks: ' + JSON.stringify({ opaque: coopVideo.opaque, warm: coopVideo.warm, edgeOpaque: coopVideo.edgeOpaque }));
+  assert(coopVideo.dogVisible, '奶狗 still celebrates beside the repaired original video 奶娃');
   assert.strictEqual(await evalJS("document.querySelectorAll('#coop-win-stars .pixel-star.filled').length"), coopRecordStars, 'win modal shows actual earned star count');
 
   // Next level button opens coop 2, then back to level list.
