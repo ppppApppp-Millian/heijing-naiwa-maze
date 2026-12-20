@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Zpix";
-  src: url("assets/fonts/zpix.woff2?v=20261216-naiwa28") format("woff2");
+  src: url("assets/fonts/zpix.woff2?v=20261216-naiwa29") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -182,7 +182,7 @@ kbd {
 }
 .cover-screen .cover-art {
   position: absolute; inset: 0; z-index: 0; background-color: #6fb567;
-  background-image: url("assets/home_minecraft_meadow_bg.webp?v=20261216-naiwa28");
+  background-image: url("assets/home_minecraft_meadow_bg.webp?v=20261216-naiwa29");
   background-size: cover; background-position: center 50%; background-repeat: no-repeat;
   image-rendering: pixelated;
 }
@@ -438,9 +438,9 @@ kbd {
 .win-heading { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 4px; }
 .win-heading h2 { margin: 0; color: #3b2118; font-family: var(--display-font); font-size: clamp(38px, 6vw, 54px); line-height: 1; text-shadow: 3px 3px 0 #e5ad5d; }
 .win-level-chip { padding: 5px 10px; color: #fff1bd; background: #5d913f; border: 3px solid #304c30; box-shadow: 3px 3px 0 rgba(45, 28, 20, .28); font-size: 13px; font-weight: 900; }
-.laugh-stage { position: relative; display: flex; align-items: flex-end; justify-content: center; width: min(100%, 230px); min-height: clamp(235px, 34vh, 325px); margin: 2px auto 0; }
-.win-naiwa-photo { display: block; width: auto; height: clamp(235px, 34vh, 325px); max-width: 100%; object-fit: contain; background: transparent; border: 0; box-shadow: none; filter: drop-shadow(0 6px 0 rgba(74, 43, 27, .16)); transform-origin: 50% 92%; animation: naiwaWinLaugh .84s ease-in-out infinite; will-change: transform; user-select: none; -webkit-user-drag: none; }
-.laugh-audio-source, #laugh-video, #coop-laugh-video { position: absolute; left: -9999px; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+.laugh-stage { position: relative; display: flex; align-items: flex-end; justify-content: center; width: min(100%, 270px); min-height: clamp(235px, 34vh, 325px); margin: 2px auto 0; }
+.win-naiwa-motion { display: block; width: auto; height: clamp(235px, 34vh, 325px); max-width: 100%; aspect-ratio: 380 / 480; object-fit: contain; background: transparent; border: 0; box-shadow: none; filter: drop-shadow(0 6px 0 rgba(74, 43, 27, .16)); user-select: none; -webkit-user-drag: none; }
+.win-naiwa-source, .laugh-audio-source, #laugh-video, #coop-laugh-video { position: absolute; left: -9999px; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
 .laugh-sound-wave { position: absolute; right: -8px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 4px; height: 60px; }
 .laugh-sound-wave i { display: block; width: 5px; height: 18px; background: #cb6c3e; box-shadow: 2px 2px 0 #6c3b24; animation: soundBar .42s steps(3) infinite alternate; }
 .laugh-sound-wave i:nth-child(2) { animation-delay: .08s; background: #e59542; }
@@ -744,7 +744,7 @@ kbd {
 
 /* ===== Co-op modals and settings ===== */
 .coop-celebrate-stage { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 14px; min-height: 230px; margin: 0 auto 2px; }
-.coop-win-naiwa-photo { flex: 0 0 auto; height: clamp(205px, 30vh, 285px); }
+.coop-win-naiwa-motion { flex: 0 0 auto; height: clamp(205px, 30vh, 285px); }
 .coop-celebrate-dog { display: block; width: min(44%, 190px); height: auto; max-height: 218px; object-fit: contain; background: transparent; filter: drop-shadow(4px 6px 0 rgba(62, 38, 24, .2)); animation: coopDogBounce .38s steps(2) infinite alternate; }
 .coop-settings-panel { width: min(760px, 96vw); }
 .coop-keybind-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 12px 0 15px; }
@@ -884,21 +884,11 @@ kbd {
   .cover-screen .cover-progress { margin-top: 12px; padding: 10px 14px 9px; }
 }
 
-/* Complete 奶娃 cut-out from 奶娃照片.jpg: bouncy belly-laugh motion while the original laugh audio plays. */
-@keyframes naiwaWinLaugh {
-  0% { transform: translateY(0) rotate(-5.4deg) scale(1, 1); }
-  12.5% { transform: translateY(-5px) rotate(-2.7deg) scale(1.028, .978); }
-  25% { transform: translateY(0) rotate(.4deg) scale(.992, 1.012); }
-  37.5% { transform: translateY(-6px) rotate(3.2deg) scale(1.03, .974); }
-  50% { transform: translateY(0) rotate(6deg) scale(1.01, .99); }
-  62.5% { transform: translateY(-5px) rotate(3deg) scale(1.026, .978); }
-  75% { transform: translateY(0) rotate(-.4deg) scale(.992, 1.01); }
-  87.5% { transform: translateY(-6px) rotate(-3.2deg) scale(1.03, .976); }
-  100% { transform: translateY(0) rotate(-5.4deg) scale(1, 1); }
-}
+/* Motion comes frame-by-frame from the original 奶娃笑声.mp4 clip via win-naiwa-motion.js. */
 @media (max-width: 560px) {
-  .laugh-stage { width: min(100%, 210px); min-height: clamp(220px, 31vh, 285px); }
-  .win-naiwa-photo { height: clamp(220px, 31vh, 285px); }
-  .coop-celebrate-stage { min-height: 205px; gap: 10px; }
-  .coop-win-naiwa-photo { height: clamp(195px, 27vh, 245px); }
+  .laugh-stage { width: min(100%, 250px); min-height: clamp(220px, 31vh, 285px); }
+  .win-naiwa-motion { height: clamp(220px, 31vh, 285px); }
+  .coop-celebrate-stage { min-height: 205px; gap: 8px; }
+  .coop-win-naiwa-motion { height: clamp(185px, 25vh, 220px); }
+  .coop-celebrate-dog { width: min(40%, 170px); }
 }

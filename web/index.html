@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#4b9a62">
   <meta name="description" content="黑径迷宫：100 关奶娃像素农场迷宫，一关一关解锁，找到终点看奶娃捧腹大笑。">
   <title>黑径迷宫 · 奶娃的百关像素迷宫</title>
-  <link rel="icon" href="assets/favicon.svg?v=20261216-naiwa28" type="image/svg+xml">
-  <link rel="preload" href="assets/home_minecraft_meadow_bg.webp?v=20261216-naiwa28" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=20261216-naiwa28">
+  <link rel="icon" href="assets/favicon.svg?v=20261216-naiwa29" type="image/svg+xml">
+  <link rel="preload" href="assets/home_minecraft_meadow_bg.webp?v=20261216-naiwa29" as="image" type="image/webp" fetchpriority="high">
+  <link rel="stylesheet" href="style.css?v=20261216-naiwa29">
 </head>
 <body>
   <div id="app" class="app">
@@ -288,8 +288,9 @@
       </div>
 
       <div class="laugh-stage">
-        <img id="win-naiwa-photo" class="win-naiwa-photo" loading="lazy" decoding="async" src="assets/naiwa_win.png?v=20261216-naiwa28" alt="奶娃通关后捧腹大笑">
-        <video id="laugh-video" class="laugh-audio-source" src="assets/naiwa_laugh_alpha.webm?v=20261216-naiwa28" playsinline preload="none" loop aria-hidden="true" tabindex="-1"></video>
+        <canvas id="win-naiwa-motion" class="win-naiwa-motion" width="380" height="480" role="img" aria-label="奶娃按原版笑声动作前后仰捧腹大笑">奶娃捧腹大笑</canvas>
+        <img id="win-naiwa-photo" class="win-naiwa-source" loading="lazy" decoding="async" src="assets/naiwa_win.png?v=20261216-naiwa29" alt="" aria-hidden="true">
+        <video id="laugh-video" class="laugh-audio-source" src="assets/naiwa_laugh_alpha.webm?v=20261216-naiwa29" playsinline preload="none" loop aria-hidden="true" tabindex="-1"></video>
         <div class="laugh-sound-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div id="laugh-caption" class="laugh-caption">哈哈哈哈！笑到肚子疼！</div>
@@ -395,9 +396,10 @@
         <h2 id="coop-win-title">合作通关！</h2>
       </div>
       <div class="coop-celebrate-stage">
-        <img id="coop-win-naiwa-photo" class="win-naiwa-photo coop-win-naiwa-photo" loading="lazy" decoding="async" src="assets/naiwa_win.png?v=20261216-naiwa28" alt="奶娃捧腹大笑">
-        <img id="coop-celebrate-dog" class="coop-celebrate-dog" loading="lazy" decoding="async" src="assets/naigou_character.png?v=20261216-naiwa28" alt="奶狗开心庆祝">
-        <video id="coop-laugh-video" class="laugh-audio-source" src="assets/naiwa_laugh_alpha.webm?v=20261216-naiwa28" playsinline preload="none" loop aria-hidden="true" tabindex="-1"></video>
+        <canvas id="coop-win-naiwa-motion" class="win-naiwa-motion coop-win-naiwa-motion" width="380" height="480" role="img" aria-label="奶娃按原版笑声动作前后仰捧腹大笑">奶娃捧腹大笑</canvas>
+        <img id="coop-win-naiwa-photo" class="win-naiwa-source" loading="lazy" decoding="async" src="assets/naiwa_win.png?v=20261216-naiwa29" alt="" aria-hidden="true">
+        <img id="coop-celebrate-dog" class="coop-celebrate-dog" loading="lazy" decoding="async" src="assets/naigou_character.png?v=20261216-naiwa29" alt="奶狗开心庆祝">
+        <video id="coop-laugh-video" class="laugh-audio-source" src="assets/naiwa_laugh_alpha.webm?v=20261216-naiwa29" playsinline preload="none" loop aria-hidden="true" tabindex="-1"></video>
       </div>
       <div id="coop-laugh-caption" class="laugh-caption">奶娃笑得直不起腰，奶狗疯狂摇尾巴！</div>
       <div id="coop-win-stars" class="win-stars" aria-label="本关获得的星星"></div>
@@ -496,7 +498,7 @@
         <button id="btn-single-tutorial-close" class="modal-close-btn" type="button" aria-label="关闭单人玩法教学">×</button>
       </div>
       <div class="tutorial-hero">
-        <img src="assets/naiwa_character.png?v=20261216-naiwa28" alt="奶娃" loading="lazy" decoding="async">
+        <img src="assets/naiwa_character.png?v=20261216-naiwa29" alt="奶娃" loading="lazy" decoding="async">
         <div>
           <span class="tutorial-kicker">单人规则</span>
           <h3>奶娃的百关农场迷宫</h3>
@@ -528,7 +530,7 @@
       </div>
       <div class="coop-tutorial-roles">
         <div class="coop-tutorial-role naiwa-role">
-          <img src="assets/naiwa_character.png?v=20261216-naiwa28" alt="奶娃" loading="lazy" decoding="async">
+          <img src="assets/naiwa_character.png?v=20261216-naiwa29" alt="奶娃" loading="lazy" decoding="async">
           <div>
             <strong>奶娃</strong>
             <kbd id="coop-tutorial-naiwa-keys">W / A / S / D</kbd>
@@ -536,7 +538,7 @@
           </div>
         </div>
         <div class="coop-tutorial-role naigou-role">
-          <img src="assets/naigou_character.png?v=20261216-naiwa28" alt="奶狗" loading="lazy" decoding="async">
+          <img src="assets/naigou_character.png?v=20261216-naiwa29" alt="奶狗" loading="lazy" decoding="async">
           <div>
             <strong>奶狗</strong>
             <kbd id="coop-tutorial-naigou-keys">↑ / ← / ↓ / →</kbd>
@@ -563,9 +565,11 @@
   <noscript>
     <div class="noscript">这个像素迷宫需要启用 JavaScript 才能游玩。</div>
   </noscript>
-  <script src="game.js?v=20261216-naiwa28"></script>
-  <script src="coop-core.js?v=20261216-naiwa28"></script>
-  <script src="coop-ui.js?v=20261216-naiwa28"></script>
-  <script src="cover-chickens.js?v=20261216-naiwa28"></script>
+  <script src="game.js?v=20261216-naiwa29"></script>
+  <script src="coop-core.js?v=20261216-naiwa29"></script>
+  <script src="coop-ui.js?v=20261216-naiwa29"></script>
+  <script src="cover-chickens.js?v=20261216-naiwa29"></script>
+  <script src="naiwa-motion-data.js?v=20261216-naiwa29"></script>
+  <script src="win-naiwa-motion.js?v=20261216-naiwa29"></script>
 </body>
 </html>

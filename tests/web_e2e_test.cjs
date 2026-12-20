@@ -466,42 +466,66 @@ async function main() {
   assert((await evalJS("document.querySelector('#laugh-caption').textContent")).includes('哈哈'), 'laugh caption shown');
   assert.strictEqual(await evalJS("document.querySelector('#btn-next-level').textContent"), '下一关 · 关卡2', 'next-level CTA');
 
-  // Victory shows the complete 奶娃 cut out from 传播组作业/奶娃照片.jpg;
-  // the original 奶娃笑声.mp4 audio track still plays in sync from a hidden source.
+  // Victory plays the real motion sampled from 传播组作业/奶娃笑声.mp4 on the
+  // complete 奶娃 cutout from 传播组作业/奶娃照片.jpg, with the original audio clock.
   const laughVideo = await evalJS("window.HeijingGame.runtime.getLaughVideoState()");
-  assert(laughVideo && laughVideo.src.includes('naiwa_laugh_alpha.webm'), 'victory keeps the original 奶娃 laughter audio track');
-  assert(laughVideo.duration > 5.0, 'original 奶娃 laugh audio is about 5.6 seconds long');
-  assert.strictEqual(laughVideo.error, 0, '奶娃 laugh audio source loaded without error');
-  assert(laughVideo.currentTime > 0.12, '奶娃 laughter audio is advancing after victory');
-  assert.strictEqual(laughVideo.paused, false, '奶娃 laughter audio is playing after victory');
-  assert.strictEqual(laughVideo.muted, false, '奶娃 laughter plays original sound unmuted');
-  const winPhoto = await evalJS(`(() => {
-    const img = document.querySelector('#win-naiwa-photo');
-    const st = getComputedStyle(img);
-    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0);
-    const d = x.getImageData(0, 0, c.width, c.height).data;
-    let solid = 0, warm = 0, bright = 0, edgeOpaque = 0, minX = c.width, maxX = -1, minY = c.height, maxY = -1;
-    for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) {
-      const i = (y * c.width + xx) * 4, r = d[i], g = d[i+1], b = d[i+2], a = d[i+3];
-      if ((xx === 0 || y === 0 || xx === c.width - 1 || y === c.height - 1) && a > 0) edgeOpaque++;
+  assert(laughVideo && laughVideo.src.includes('naiwa_laugh_alpha.webm'), 'victory keeps the original 奶娃 laughter track and motion clock');
+  assert(laughVideo.duration > 5.0, 'original 奶娃 laugh clip is about 5.5 seconds long');
+  assert.strictEqual(laughVideo.error, 0, '奶娃 laugh clip loaded without error');
+  assert(laughVideo.currentTime > 0.12, '奶娃 original motion clip is advancing after victory');
+  assert.strictEqual(laughVideo.paused, false, '奶娃 original motion clip is playing after victory');
+  assert.strictEqual(laughVideo.muted, false, '奶娃 original laugh sound plays unmuted');
+  await waitFor("window.HeijingNaiwaMotion && window.HeijingNaiwaMotion.getState().entries[0].sourceReady && window.HeijingNaiwaMotion.getState().entries[0].framesDrawn >= 3", 3500);
+  const motionA = await evalJS("window.HeijingNaiwaMotion.getState()");
+  const motionInfo = motionA.entries[0];
+  assert(motionA.frameCount === 133 && Math.abs(motionA.fps - 24) < 0.001 && motionA.width === 380 && motionA.height === 480, 'motion data contains all 133 original clip frames on a 380x480 transparent stage');
+  assert(motionInfo.open && motionInfo.sourceReady && motionInfo.naturalWidth === 641 && motionInfo.naturalHeight === 1226 && motionInfo.clockLocked && motionInfo.videoTime > 0.1, 'canvas is locked to the original clip clock and uses the complete 奶娃照片 texture: ' + JSON.stringify({ sourceReady: motionInfo.sourceReady, nw: motionInfo.naturalWidth, nh: motionInfo.naturalHeight, videoTime: motionInfo.videoTime }));
+  const motionDataCheck = await evalJS(`(() => {
+    const d = window.NaiwaLaughMotionData;
+    const a = d.frames[0], b = d.frames[25], c = d.frames[80], e = d.frames[132];
+    const diff = Math.abs(a[0]-b[0]) + Math.abs(a[1]-b[1]) + Math.abs(a[2]-b[2]) + Math.abs(a[3]-b[3]);
+    return { count: d.frames.length, allSix: d.frames.every(m => m.length === 6 && m.every(Number.isFinite)), diff, a, b, c, e };
+  })()`);
+  assert(motionDataCheck.count === 133 && motionDataCheck.allSix && motionDataCheck.diff > 0.08, 'per-frame transforms vary exactly like the original laugh action instead of a CSS-only idle sway: ' + JSON.stringify({ diff: motionDataCheck.diff, f0: motionDataCheck.a, f25: motionDataCheck.b }));
+  const canvasView = await evalJS(`(() => {
+    const cv = document.querySelector('#win-naiwa-motion');
+    const st = getComputedStyle(cv);
+    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    let solid = 0, warm = 0, bright = 0, edgeOpaque = 0, minX = cv.width, maxX = -1, minY = cv.height, maxY = -1;
+    for (let y = 0; y < cv.height; y++) for (let xx = 0; xx < cv.width; xx++) {
+      const i = (y * cv.width + xx) * 4, r = d[i], g = d[i+1], b = d[i+2], a = d[i+3];
+      if ((xx === 0 || y === 0 || xx === cv.width - 1 || y === cv.height - 1) && a > 0) edgeOpaque++;
       if (a > 24) { solid++; if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; if (y < minY) minY = y; if (y > maxY) maxY = y; }
       if (a > 128 && r > 120 && r > g + 8 && r > b + 30) warm++;
       if (a > 128 && r + g + b > 210) bright++;
     }
-    const anim = img.getAnimations()[0];
-    const frames = anim ? anim.effect.getKeyframes().map(k => String(k.transform || '')) : [];
-    return { complete: img.complete, nw: img.naturalWidth, nh: img.naturalHeight, src: img.currentSrc || img.src, display: st.display, opacity: st.opacity, bg: st.backgroundColor, border: st.borderTopWidth, animation: st.animationName, playState: st.animationPlayState, animationDuration: st.animationDuration, animationEasing: st.animationTimingFunction, frames, cw: c.width, ch: c.height, solid, warm, bright, edgeOpaque, margins: [minX, minY, c.width - 1 - maxX, c.height - 1 - maxY] };
+    const r = cv.getBoundingClientRect();
+    return { display: st.display, opacity: st.opacity, bg: st.backgroundColor, border: st.borderTopWidth, animation: st.animationName, w: cv.width, h: cv.height, cssH: Math.round(r.height), cssW: Math.round(r.width), solid, warm, bright, edgeOpaque, margins: [minX, minY, cv.width - 1 - maxX, cv.height - 1 - maxY] };
   })()`);
-  assert(winPhoto.complete && winPhoto.src.includes('naiwa_win.png') && winPhoto.nw === 641 && winPhoto.nh === 1226, 'victory uses the new full-body 奶娃 cutout rebuilt from 奶娃照片.jpg: ' + JSON.stringify({ nw: winPhoto.nw, nh: winPhoto.nh, src: winPhoto.src }));
-  assert(winPhoto.display === 'block' && winPhoto.opacity === '1' && winPhoto.bg === 'rgba(0, 0, 0, 0)' && winPhoto.border === '0px', 'visible victory character is the transparent 奶娃 cutout without any background rectangle');
-  assert(winPhoto.animation === 'naiwaWinLaugh' && winPhoto.playState === 'running' && winPhoto.animationDuration === '0.84s' && winPhoto.animationEasing === 'ease-in-out', 'rebuilt 奶娃 plays the smooth belly-laugh animation on the settlement screen');
-  const rockingFrames = winPhoto.frames.join(' | ');
-  assert(rockingFrames.includes('rotate(-5.4deg)') && rockingFrames.includes('rotate(6deg)') && winPhoto.frames.length >= 9, 'victory motion clearly rocks forward and backward around the feet like the previous laugh clip: ' + rockingFrames.slice(0, 260));
-  assert(winPhoto.margins.every(m => m >= 8) && winPhoto.edgeOpaque === 0, '奶娃照片 cutout keeps transparent safety margins on all four sides so the body is never clipped: ' + JSON.stringify(winPhoto.margins));
-  assert(winPhoto.solid > winPhoto.cw * winPhoto.ch * 0.35 && winPhoto.warm > 100000 && winPhoto.bright > 100000, 'settlement cutout contains the complete warm golden 奶娃 body: ' + JSON.stringify({ solid: winPhoto.solid, warm: winPhoto.warm, bright: winPhoto.bright }));
-  const hiddenAudioVisual = await evalJS("(() => { const s=getComputedStyle(document.querySelector('#laugh-video')); return {position:s.position,opacity:s.opacity}; })()");
-  assert(hiddenAudioVisual.position === 'absolute' && hiddenAudioVisual.opacity === '0', 'old video picture is hidden; only the repaired 奶娃 cutout is visible while its audio plays');
+  assert(canvasView.display === 'block' && canvasView.opacity === '1' && canvasView.bg === 'rgba(0, 0, 0, 0)' && canvasView.border === '0px' && canvasView.animation === 'none', 'visible character is the transparent motion canvas, not the old video picture or a CSS animation');
+  assert(canvasView.w === 380 && canvasView.h === 480 && canvasView.cssH >= 235 && canvasView.cssH <= 325 && canvasView.cssW > 170, 'motion canvas is displayed large and complete on the victory screen: ' + JSON.stringify({ cssW: canvasView.cssW, cssH: canvasView.cssH }));
+  assert(canvasView.margins.every(m => m >= 8) && canvasView.edgeOpaque === 0, 'every frame of the repaired 奶娃 keeps transparent safety margins and never clips the body: ' + JSON.stringify(canvasView.margins));
+  assert(canvasView.solid > 24000 && canvasView.warm > 18000 && canvasView.bright > 18000, 'rendered frame contains the complete warm golden 奶娃照片 character: ' + JSON.stringify({ solid: canvasView.solid, warm: canvasView.warm, bright: canvasView.bright }));
+  const sourcePhoto = await evalJS(`(() => {
+    const img = document.querySelector('#win-naiwa-photo');
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data;
+    let edgeOpaque = 0, minX = c.width, maxX = -1, minY = c.height, maxY = -1;
+    for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) {
+      const i = (y * c.width + xx) * 4, a = d[i + 3];
+      if ((xx === 0 || y === 0 || xx === c.width - 1 || y === c.height - 1) && a > 0) edgeOpaque++;
+      if (a > 24) { if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+    }
+    return { complete: img.complete, maxX, maxY, edgeOpaque, margins: [minX, minY, c.width - 1 - maxX, c.height - 1 - maxY] };
+  })()`);
+  assert(sourcePhoto.complete && sourcePhoto.margins.every(m => m >= 8) && sourcePhoto.edgeOpaque === 0, 'source texture is the complete 奶娃照片 cutout with safety margins on all four sides');
+  await sleep(650);
+  const motionB = await evalJS("window.HeijingNaiwaMotion.getState()");
+  const motionInfoB = motionB.entries[0];
+  assert(motionInfoB.framesDrawn > motionInfo.framesDrawn + 5 && motionInfoB.lastFrame !== motionInfo.lastFrame, 'motion advances frame-by-frame with the original clip clock: ' + JSON.stringify({ before: motionInfo.lastFrame, after: motionInfoB.lastFrame, drawnA: motionInfo.framesDrawn, drawnB: motionInfoB.framesDrawn }));
+  const transformDelta = motionInfoB.lastTransform.reduce((sum, v, i) => sum + Math.abs(v - motionInfo.lastTransform[i]), 0);
+  assert(transformDelta > 0.02, 'photo texture is visibly rocked and reshaped by the changing original-video pose: ' + transformDelta.toFixed(4));
+  assert.strictEqual(motionInfoB.lastTransform.join(','), (await evalJS(`window.NaiwaLaughMotionData.frames[${motionInfoB.lastFrame}].join(',')`)), 'canvas uses the exact transform sampled from the matching original video frame');
   await screenshot('04_win_laugh');
 
   // Next level and lock enforcement.
@@ -889,7 +913,7 @@ async function main() {
   assert.strictEqual(errors.length, 0, 'no browser runtime errors: ' + errors.join(' | '));
   console.log('PASS: cover, 100 open playtest level cards, numeric-only level names, presets and custom key capture validated');
   console.log('PASS: full level-1 maze solved with remapped I/J/K/L key events; old WASD ignored, 3 stars awarded, level 2 unlocked');
-  console.log('PASS: victory shows the complete 奶娃 cutout rebuilt from 奶娃照片.jpg with belly-laugh animation while the original laugh audio plays');
+  console.log('PASS: victory replays the original 奶娃笑声.mp4 per-frame motion on the complete 奶娃照片.jpg cutout with synchronized original laugh audio');
   console.log('PASS: scenery-only Minecraft meadow cover uses Zpix pixel font, tan reference buttons, centered layout, removed brand/tagline and strolling/pecking pixel chickens');
   console.log('PASS: level 4 difficulty jump, stationary cannons, bullet hit failure and retry validated');
   console.log('PASS: levels 5-10 mechanic showcase: timed pecking chicken, hay bale gate, double cannon, hidden straw, teleport mushroom and mini-boss validated');
