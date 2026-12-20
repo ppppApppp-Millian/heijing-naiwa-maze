@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4b9a62">
+  <meta name="description" content="黑径迷宫：100 关奶娃像素农场迷宫，一关一关解锁，找到终点看奶娃捧腹大笑。">
+  <title>黑径迷宫 · 奶娃的百关像素迷宫</title>
+  <link rel="icon" href="assets/favicon.svg?v=20261216-naiwa24" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=20261216-naiwa24">
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- 封面 -->
+    <section id="screen-cover" class="screen cover-screen active" data-screen="cover" aria-label="游戏封面">
+      <div class="cover-art" aria-hidden="true"></div>
+      <div class="cover-shade" aria-hidden="true"></div>
+      <canvas id="cover-chicken-canvas" class="cover-chickens" aria-hidden="true"></canvas>
+
+      <header class="cover-topbar">
+        <div class="topbar-actions">
+          <button class="pixel-icon-btn sound-toggle" type="button" aria-pressed="true" aria-label="切换游戏音效">
+            <span class="sound-icon" aria-hidden="true">♪</span><span class="sound-label">音效：开</span>
+          </button>
+          <button class="pixel-icon-btn open-settings-btn" type="button" aria-label="打开设置">设置</button>
+        </div>
+      </header>
+
+      <div class="cover-content">
+        <div class="cover-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>奶娃的百关像素迷宫</div>
+          <h1 class="game-logo" aria-label="黑径迷宫">
+            <span class="logo-main">黑径</span><span class="logo-tail">迷宫</span>
+          </h1>
+          <div class="cover-actions">
+            <button id="btn-continue" class="pixel-btn primary btn-hero" type="button">
+              <span class="btn-play-icon" aria-hidden="true">▶</span>
+              <span class="btn-text-stack">
+                <strong id="btn-continue-main">开始冒险</strong>
+                <small id="btn-continue-sub">从关卡1开始</small>
+              </span>
+            </button>
+            <button id="btn-open-coop" class="pixel-btn coop-hero" type="button">
+              <span class="coop-entry-badge" aria-hidden="true"><i></i><i></i></span>
+              <span class="btn-text-stack">
+                <strong>双人合作</strong>
+                <small id="btn-coop-sub">奶娃 × 奶狗 · 从合作1开始</small>
+              </span>
+            </button>
+            <div class="cover-secondary-actions">
+              <button id="btn-open-levels" class="pixel-btn secondary" type="button">选择关卡</button>
+              <button id="btn-reset-progress" class="pixel-btn ghost" type="button">重置进度</button>
+            </div>
+          </div>
+
+          <div class="cover-progress pixel-panel" aria-label="通关进度">
+            <div class="progress-row">
+              <span>冒险进度</span>
+              <strong id="cover-progress-label">已通过 0 / 100 关</strong>
+            </div>
+            <div class="pixel-progress"><span id="cover-progress-bar" style="width:0%"></span></div>
+            <div class="progress-foot">
+              <span>下一站：<strong id="cover-next-label">关卡1</strong></span>
+              <span>已收集 <strong id="cover-star-total">0</strong> / 300 颗星</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-corner-note">像素农场 · 5 种地貌 · 100 个关卡</div>
+    </section>
+
+    <!-- 关卡选择 -->
+    <section id="screen-levels" class="screen levels-screen" data-screen="levels" aria-label="关卡选择">
+      <header class="page-topbar">
+        <button id="btn-levels-back" class="pixel-icon-btn" type="button" aria-label="返回封面">← 封面</button>
+        <div class="page-title-wrap">
+          <span class="page-kicker">HEIJING MAZE</span>
+          <h2>关卡选择</h2>
+        </div>
+        <div class="topbar-actions">
+          <button class="pixel-icon-btn sound-toggle" type="button" aria-pressed="true" aria-label="切换游戏音效">
+            <span class="sound-icon" aria-hidden="true">♪</span><span class="sound-label">音效：开</span>
+          </button>
+          <button class="pixel-icon-btn open-settings-btn" type="button" aria-label="打开设置">设置</button>
+        </div>
+      </header>
+
+      <div class="levels-summary pixel-panel">
+        <div class="summary-copy">
+          <strong id="levels-progress-title">当前进度：关卡1</strong>
+          <span>试玩模式：关卡1–100 全部开放，可直接点击任意关卡试玩；关卡4起大炮逐步升级，关卡6起每关都有草垛压力板机关。</span>
+        </div>
+        <div class="summary-stats">
+          <div><span>已通过</span><strong id="levels-completed">0 / 100</strong></div>
+          <div><span>已得星星</span><strong id="levels-stars">0 / 300</strong></div>
+        </div>
+        <div class="pixel-progress summary-bar"><span id="levels-progress-bar" style="width:0%"></span></div>
+      </div>
+
+      <main id="levels-container" class="levels-container" aria-live="polite"></main>
+    </section>
+
+    <!-- 游戏 -->
+    <section id="screen-game" class="screen game-screen" data-screen="game" aria-label="迷宫游戏">
+      <header id="game-hud" class="game-hud">
+        <button id="btn-back-levels" class="hud-btn" type="button">← 关卡</button>
+        <div class="hud-level-block">
+          <small>当前关卡</small>
+          <strong id="hud-level-name">关卡1</strong>
+        </div>
+        <div class="hud-stats">
+          <div class="hud-chip"><span>时间</span><strong id="hud-time">00:00</strong></div>
+          <div class="hud-chip"><span>步数</span><strong id="hud-steps">0</strong></div>
+          <div class="hud-chip hud-straw" id="hud-straw-chip" hidden><i class="hud-straw-icon" aria-hidden="true"></i><strong id="hud-straw">0 / 0</strong></div>
+          <div class="hud-stars" id="hud-stars" aria-label="已收集星星"></div>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-single-help" class="pixel-icon-btn compact" type="button" aria-label="查看单人玩法说明">玩法</button>
+          <button class="pixel-icon-btn compact open-settings-btn" type="button" aria-label="打开设置">设置</button>
+          <button class="pixel-icon-btn compact sound-toggle" type="button" aria-pressed="true" aria-label="切换游戏音效">
+            <span class="sound-icon" aria-hidden="true">♪</span><span class="sound-label">音效</span>
+          </button>
+          <button id="btn-restart-level" class="pixel-icon-btn compact" type="button" aria-label="重新开始当前关卡">↻ 重来</button>
+        </div>
+      </header>
+
+      <main class="game-stage">
+        <div class="maze-column">
+          <div class="maze-caption-row">
+            <span id="maze-biome-tag" class="biome-tag">绿野农场</span>
+            <span id="maze-mechanic-tag" class="mechanic-tag" hidden></span>
+            <span id="maze-size-tag" class="maze-size-tag">7 × 7</span>
+          </div>
+          <div class="maze-frame">
+            <div class="frame-screw screw-tl" aria-hidden="true"></div>
+            <div class="frame-screw screw-tr" aria-hidden="true"></div>
+            <div class="frame-screw screw-bl" aria-hidden="true"></div>
+            <div class="frame-screw screw-br" aria-hidden="true"></div>
+            <canvas id="maze-canvas" width="112" height="112" aria-label="迷宫画面"></canvas>
+            <div id="frog-speech" class="frog-speech" aria-live="polite">出发咯！</div>
+          </div>
+          <div class="game-tip-row">
+            <span><i class="legend-swatch legend-frog"></i>奶娃是你</span>
+            <span><i class="legend-swatch legend-star"></i>沿路收集星星</span>
+            <span><i class="legend-swatch legend-goal"></i>终点金星</span>
+          </div>
+        </div>
+
+        <aside class="game-side-card pixel-panel" aria-label="玩法提示">
+          <div class="side-card-heading">
+            <span class="pixel-leaf" aria-hidden="true"></span>
+            <strong>怎么走？</strong>
+          </div>
+          <div class="side-key-grid" aria-hidden="true">
+            <span></span><kbd data-dir="up">W</kbd><span></span>
+            <kbd data-dir="left">A</kbd><kbd data-dir="down">S</kbd><kbd data-dir="right">D</kbd>
+          </div>
+          <p>只用 <strong id="side-controls-text">W / A / S / D</strong> 在农场迷宫里移动，不能穿墙。</p>
+          <ul>
+            <li>必经之路上藏着 <strong>2 颗星星</strong></li>
+            <li>抵达终点金星，本关才算通过</li>
+            <li>通过后自动解锁下一关</li>
+            <li>关卡4起有定点/双向大炮；关卡5起有定时机关鸡，关卡6起每关都有草垛压力板机关，还会出现金稻草和传送蘑菇</li>
+            <li>奶娃到终点会捧腹大笑并发出笑声</li>
+          </ul>
+          <div class="side-progress-note">
+            <span class="side-frog-face" aria-hidden="true"></span>
+            <span>圆环内是半径 2 格的可视范围，<br>圈外保持全黑。</span>
+          </div>
+        </aside>
+      </main>
+
+      <div class="touch-controls" aria-label="触屏方向键">
+        <button type="button" class="touch-key key-up" data-dir="up" aria-label="向上移动">W</button>
+        <button type="button" class="touch-key key-left" data-dir="left" aria-label="向左移动">A</button>
+        <button type="button" class="touch-key key-down" data-dir="down" aria-label="向下移动">S</button>
+        <button type="button" class="touch-key key-right" data-dir="right" aria-label="向右移动">D</button>
+      </div>
+
+      <div id="first-level-tip" class="first-level-tip" role="status" aria-live="polite">
+        <strong id="first-level-tip-main">WASD 迷宫内移动</strong>
+        <span>其他按键设置在首页设置里更改</span>
+      </div>
+    </section>
+    <!-- 双人合作关卡选择 -->
+    <section id="screen-coop-levels" class="screen levels-screen coop-levels-screen" data-screen="coop-levels" aria-label="双人合作关卡选择">
+      <header class="page-topbar">
+        <button id="btn-coop-levels-back" class="pixel-icon-btn" type="button" aria-label="返回封面">← 封面</button>
+        <div class="page-title-wrap">
+          <span class="page-kicker">CO-OP · NAIWA × NAIGOU</span>
+          <h2>双人合作</h2>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-coop-howto" class="pixel-icon-btn" type="button">玩法教学</button>
+          <button id="btn-coop-settings" class="pixel-icon-btn" type="button">双人按键</button>
+          <button id="btn-coop-reset" class="pixel-icon-btn" type="button">重置双人进度</button>
+        </div>
+      </header>
+      <div class="levels-summary pixel-panel coop-summary">
+        <div class="summary-copy">
+          <strong id="coop-progress-title">当前进度：合作1</strong>
+          <span>试玩模式：合作1–100 全部开放，可直接点击任意关卡试玩；主题乱序混排，没有固定章节顺序，每一关都有合作机关和坑队友陷阱。</span>
+        </div>
+        <div class="summary-stats">
+          <div><span>已通过</span><strong id="coop-levels-completed">0 / 100</strong></div>
+          <div><span>已得星星</span><strong id="coop-levels-stars">0 / 300</strong></div>
+        </div>
+        <div class="pixel-progress summary-bar"><span id="coop-levels-progress-bar" style="width:0%"></span></div>
+      </div>
+      <main id="coop-levels-container" class="levels-container coop-levels-container" aria-live="polite"></main>
+    </section>
+
+    <!-- 双人合作游戏 -->
+    <section id="screen-coop-game" class="screen game-screen coop-game-screen" data-screen="coop-game" aria-label="双人合作迷宫">
+      <header id="coop-hud" class="game-hud coop-hud">
+        <button id="btn-coop-back-levels" class="hud-btn" type="button">← 合作关卡</button>
+        <div class="hud-level-block">
+          <small>双人合作</small>
+          <strong id="coop-hud-level-name">合作1</strong>
+        </div>
+        <div class="hud-stats">
+          <div class="hud-chip"><span>时间</span><strong id="coop-hud-time">00:00</strong></div>
+          <div class="hud-chip"><span>步数</span><strong id="coop-hud-steps">0</strong></div>
+          <div class="hud-stars" id="coop-hud-stars" aria-label="已收集合作星星"></div>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-coop-help-game" class="pixel-icon-btn compact" type="button">玩法</button>
+          <button id="btn-coop-settings-game" class="pixel-icon-btn compact" type="button">按键</button>
+          <button id="btn-coop-sound" class="pixel-icon-btn compact coop-sound-btn" type="button" aria-pressed="true">♪ 音效</button>
+          <button id="btn-coop-restart" class="pixel-icon-btn compact" type="button">↻ 重来</button>
+        </div>
+      </header>
+
+      <main class="coop-stage">
+        <div class="coop-caption-row">
+          <span id="coop-theme-tag" class="biome-tag coop-theme-tag">主题：双板闸门</span>
+          <span id="coop-tip-tag" class="mechanic-tag coop-tip-tag">两人同时踩板，小心桥收起</span>
+          <span id="coop-size-tag" class="maze-size-tag">13 × 9</span>
+        </div>
+        <div class="maze-frame coop-maze-frame">
+          <div class="frame-screw screw-tl" aria-hidden="true"></div>
+          <div class="frame-screw screw-tr" aria-hidden="true"></div>
+          <div class="frame-screw screw-bl" aria-hidden="true"></div>
+          <div class="frame-screw screw-br" aria-hidden="true"></div>
+          <canvas id="coop-canvas" width="312" height="216" aria-label="双人合作迷宫画面"></canvas>
+          <div id="coop-speech" class="frog-speech coop-speech" aria-live="polite"></div>
+        </div>
+        <div class="coop-players-bar">
+          <div class="coop-player-card p1-card">
+            <div class="coop-player-head">
+              <span class="coop-player-dot p1-dot" aria-hidden="true"></span>
+              <strong>奶娃</strong>
+              <kbd id="coop-p1-key-summary">W A S D</kbd>
+            </div>
+            <div class="coop-player-status">
+              <span>共同星星 <b id="coop-p1-star">0 / 3</b></span>
+              <span>钥匙 <b id="coop-p1-key">无</b></span>
+              <span id="coop-p1-goal">未到出口</span>
+            </div>
+          </div>
+          <div class="coop-player-card p2-card">
+            <div class="coop-player-head">
+              <span class="coop-player-dot p2-dot" aria-hidden="true"></span>
+              <strong>奶狗</strong>
+              <kbd id="coop-p2-key-summary">↑ ← ↓ →</kbd>
+            </div>
+            <div class="coop-player-status">
+              <span>共同星星 <b id="coop-p2-bone">0 / 3</b></span>
+              <span>钥匙 <b id="coop-p2-key">无</b></span>
+              <span id="coop-p2-goal">未到出口</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <!-- 通关与奶娃捧腹大笑弹窗 -->
+  <div id="win-modal" class="modal" hidden>
+    <div class="modal-backdrop" aria-hidden="true"></div>
+    <div class="pixel-panel win-panel" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <div class="win-ribbon">LEVEL CLEAR</div>
+      <div class="win-heading">
+        <span id="win-level-name" class="win-level-chip">关卡1</span>
+        <h2 id="win-title">通关啦！</h2>
+      </div>
+
+      <div class="laugh-stage">
+        <video id="laugh-video" src="assets/naiwa_laugh_alpha.webm?v=20261216-naiwa24" poster="assets/naiwa_laugh_poster.png?v=20261216-naiwa24" playsinline preload="auto" loop aria-label="只有奶娃、无背景的捧腹大笑原声片段"></video>
+        <div class="laugh-sound-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div id="laugh-caption" class="laugh-caption">哈哈哈哈！笑到肚子疼！</div>
+
+      <div id="win-stars" class="win-stars" aria-label="本关获得的星星"></div>
+      <div class="win-stats">
+        <div><span>用时</span><strong id="win-time">00:00</strong></div>
+        <div><span>步数</span><strong id="win-steps">0</strong></div>
+        <div><span>获得星星</span><strong id="win-star-count">3 / 3</strong></div>
+      </div>
+
+      <div id="win-straw-note" class="win-straw-note" hidden>隐藏金稻草：<strong id="win-straw">0 / 0</strong></div>
+
+      <div class="win-actions">
+        <button id="btn-next-level" class="pixel-btn primary" type="button">下一关</button>
+        <button id="btn-replay-level" class="pixel-btn secondary" type="button">再玩一次</button>
+        <button id="btn-win-levels" class="pixel-btn ghost-dark" type="button">关卡列表</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 失败弹窗：只显示失败标志，不播放奶娃视频 -->
+  <div id="fail-modal" class="modal" hidden>
+    <div class="modal-backdrop" aria-hidden="true"></div>
+    <div class="pixel-panel fail-panel" role="dialog" aria-modal="true" aria-labelledby="fail-title">
+      <div class="fail-ribbon">MISSION FAILED</div>
+      <div class="fail-sign" aria-hidden="true">
+        <span class="fail-sign-ring"></span>
+        <span class="fail-sign-cross">✕</span>
+      </div>
+      <div class="fail-heading">
+        <span id="fail-level-name" class="fail-level-chip">关卡4</span>
+        <h2 id="fail-title">失败</h2>
+      </div>
+      <p id="fail-reason" class="fail-reason">被大炮的子弹击中了！重新开始吧。</p>
+      <div class="fail-actions">
+        <button id="btn-fail-retry" class="pixel-btn danger" type="button">重新开始</button>
+        <button id="btn-fail-levels" class="pixel-btn ghost-dark" type="button">返回关卡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置：自定义按键 -->
+  <div id="settings-modal" class="modal" hidden>
+    <div class="modal-backdrop" aria-hidden="true"></div>
+    <div class="pixel-panel settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="win-ribbon">SETTINGS</div>
+      <div class="settings-heading">
+        <h2 id="settings-title">设置</h2>
+        <button id="btn-settings-close" class="modal-close-btn" type="button" aria-label="关闭设置">×</button>
+      </div>
+
+      <section class="settings-section">
+        <div class="settings-section-title">按键设置</div>
+        <p id="settings-key-help" class="settings-help">点击方向键位后，直接按下你想使用的新按键；按 Escape 可取消。</p>
+        <div class="keybind-grid">
+          <div class="keybind-row"><span>向上移动</span><button class="keybind-btn" type="button" data-dir="up">W</button></div>
+          <div class="keybind-row"><span>向左移动</span><button class="keybind-btn" type="button" data-dir="left">A</button></div>
+          <div class="keybind-row"><span>向下移动</span><button class="keybind-btn" type="button" data-dir="down">S</button></div>
+          <div class="keybind-row"><span>向右移动</span><button class="keybind-btn" type="button" data-dir="right">D</button></div>
+        </div>
+        <div class="keybind-presets">
+          <button id="btn-preset-wasd" class="pixel-btn secondary small" type="button">WASD 默认</button>
+          <button id="btn-preset-arrows" class="pixel-btn secondary small" type="button">方向键布局</button>
+          <button id="btn-reset-keys" class="pixel-btn ghost small" type="button">恢复默认</button>
+        </div>
+      </section>
+
+      <section class="settings-section settings-sound-row">
+        <div>
+          <strong>游戏音效</strong>
+          <span>奶娃笑声与提示音</span>
+        </div>
+        <button class="pixel-btn secondary small sound-toggle" type="button" aria-pressed="true" aria-label="切换游戏音效">
+          <span class="sound-icon" aria-hidden="true">♪</span><span class="sound-label">音效：开</span>
+        </button>
+      </section>
+
+      <div class="settings-note">按键设置和音效会自动保存到本机浏览器。</div>
+    </div>
+  </div>
+
+  <!-- 重置进度确认 -->
+  <div id="reset-modal" class="modal" hidden>
+    <div class="modal-backdrop" aria-hidden="true"></div>
+    <div class="pixel-panel confirm-panel" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+      <h2 id="reset-title">重置冒险进度？</h2>
+      <p>全部通关记录和星星都会被清空，只有<strong>关卡1</strong>会重新开放。</p>
+      <div class="confirm-actions">
+        <button id="btn-reset-cancel" class="pixel-btn secondary" type="button">先不重置</button>
+        <button id="btn-reset-confirm" class="pixel-btn danger" type="button">确认重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 双人合作通关 -->
+  <div id="coop-win-modal" class="modal" hidden>
+    <div class="modal-backdrop" aria-hidden="true"></div>
+    <div class="pixel-panel win-panel coop-win-panel" role="dialog" aria-modal="true" aria-labelledby="coop-win-title">
+      <div class="win-ribbon">CO-OP CLEAR</div>
+      <div class="win-heading">
+        <span id="coop-win-level" class="win-level-chip">合作1</span>
+        <h2 id="coop-win-title">合作通关！</h2>
+      </div>
+      <div class="coop-celebrate-stage">
+        <video id="coop-laugh-video" src="assets/naiwa_laugh_alpha.webm?v=20261216-naiwa24" poster="assets/naiwa_laugh_poster.png?v=20261216-naiwa24" playsinline preload="auto" loop aria-label="奶娃捧腹大笑原声片段"></video>
+        <img id="coop-celebrate-dog" class="coop-celebrate-dog" src="assets/naigou_character.png?v=20261216-naiwa24" alt="奶狗开心庆祝">
+      </div>
+      <div id="coop-laugh-caption" class="laugh-caption">奶娃笑得直不起腰，奶狗疯狂摇尾巴！</div>
+      <div id="coop-win-stars" class="win-stars" aria-label="本关获得的星星"></div>
+      <div class="win-stats">
+        <div><span>用时</span><strong id="coop-win-time">00:00</strong></div>
+        <div><span>步数</span><strong id="coop-win-steps">0</strong></div>
+        <div><span>获得星星</span><strong id="coop-win-star-count">3 / 3</strong></div>
+      </div>
+      <div class="win-actions">
+        <button id="btn-coop-next" class="pixel-btn primary" type="button">下一关</button>
+        <button id="btn-coop-replay" class="pixel-btn secondary" type="button">再玩一次</button>
+        <button id="btn-coop-win-levels" class="pixel-btn ghost-dark" type="button">合作关卡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 双人合作失败：只显示谁把谁坑了 -->
+  <div id="coop-fail-modal" class="modal" hidden>
+    <div class="modal-backdrop" aria-hidden="true"></div>
+    <div class="pixel-panel fail-panel coop-fail-panel" role="dialog" aria-modal="true" aria-labelledby="coop-fail-title">
+      <div class="fail-ribbon">CO-OP FAILED</div>
+      <div class="fail-sign" aria-hidden="true">
+        <span class="fail-sign-ring"></span>
+        <span class="fail-sign-cross">✕</span>
+      </div>
+      <div class="fail-heading">
+        <span id="coop-fail-level" class="fail-level-chip">合作1</span>
+        <h2 id="coop-fail-title">合作失败</h2>
+      </div>
+      <p id="coop-fail-reason" class="fail-reason">奶娃松开了机关，奶狗掉进桥底了！</p>
+      <div class="fail-actions">
+        <button id="btn-coop-fail-retry" class="pixel-btn danger" type="button">重新开始</button>
+        <button id="btn-coop-fail-levels" class="pixel-btn ghost-dark" type="button">合作关卡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 双人按键设置 -->
+  <div id="coop-settings-modal" class="modal" hidden>
+    <div class="modal-backdrop" aria-hidden="true"></div>
+    <div class="pixel-panel settings-panel coop-settings-panel" role="dialog" aria-modal="true" aria-labelledby="coop-settings-title">
+      <div class="win-ribbon">CO-OP CONTROLS</div>
+      <div class="settings-heading">
+        <h2 id="coop-settings-title">双人按键</h2>
+        <button id="btn-coop-settings-close" class="modal-close-btn" type="button" aria-label="关闭双人按键设置">×</button>
+      </div>
+      <p class="settings-help">点击任意键位后按下新按键；按 Escape 取消。两人按键会自动避免重复，设置立即保存。</p>
+      <div class="coop-keybind-columns">
+        <section class="coop-keybind-section">
+          <h3><span class="coop-player-dot p1-dot"></span> 奶娃</h3>
+          <div class="keybind-grid">
+            <div class="keybind-row"><span>向上</span><button class="keybind-btn coop-keybind-btn" type="button" data-who="p1" data-dir="up">W</button></div>
+            <div class="keybind-row"><span>向左</span><button class="keybind-btn coop-keybind-btn" type="button" data-who="p1" data-dir="left">A</button></div>
+            <div class="keybind-row"><span>向下</span><button class="keybind-btn coop-keybind-btn" type="button" data-who="p1" data-dir="down">S</button></div>
+            <div class="keybind-row"><span>向右</span><button class="keybind-btn coop-keybind-btn" type="button" data-who="p1" data-dir="right">D</button></div>
+          </div>
+        </section>
+        <section class="coop-keybind-section">
+          <h3><span class="coop-player-dot p2-dot"></span> 奶狗</h3>
+          <div class="keybind-grid">
+            <div class="keybind-row"><span>向上</span><button class="keybind-btn coop-keybind-btn" type="button" data-who="p2" data-dir="up">↑</button></div>
+            <div class="keybind-row"><span>向左</span><button class="keybind-btn coop-keybind-btn" type="button" data-who="p2" data-dir="left">←</button></div>
+            <div class="keybind-row"><span>向下</span><button class="keybind-btn coop-keybind-btn" type="button" data-who="p2" data-dir="down">↓</button></div>
+            <div class="keybind-row"><span>向右</span><button class="keybind-btn coop-keybind-btn" type="button" data-who="p2" data-dir="right">→</button></div>
+          </div>
+        </section>
+      </div>
+      <div class="keybind-presets">
+        <button id="btn-coop-preset-default" class="pixel-btn secondary small" type="button">WASD + 方向键</button>
+        <button id="btn-coop-reset-keys" class="pixel-btn ghost small" type="button">恢复默认</button>
+      </div>
+      <div class="settings-note">双人进度、按键和音效会独立保存，不影响单人模式。</div>
+    </div>
+  </div>
+
+  <!-- 重置双人进度 -->
+  <div id="coop-reset-modal" class="modal" hidden>
+    <div class="modal-backdrop" aria-hidden="true"></div>
+    <div class="pixel-panel confirm-panel" role="dialog" aria-modal="true" aria-labelledby="coop-reset-title">
+      <h2 id="coop-reset-title">重置双人进度？</h2>
+      <p>双人 100 关的通关记录和星星都会被清空，只有<strong>合作1</strong>会重新开放；按键设置会保留。</p>
+      <div class="confirm-actions">
+        <button id="btn-coop-reset-cancel" class="pixel-btn secondary" type="button">先不重置</button>
+        <button id="btn-coop-reset-confirm" class="pixel-btn danger" type="button">确认重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 单人玩法教学：开始前必看 -->
+  <div id="single-tutorial-modal" class="modal tutorial-modal" hidden>
+    <div class="modal-backdrop" aria-hidden="true"></div>
+    <div class="pixel-panel tutorial-panel" role="dialog" aria-modal="true" aria-labelledby="single-tutorial-title">
+      <div class="win-ribbon">HOW TO PLAY</div>
+      <div class="tutorial-heading">
+        <h2 id="single-tutorial-title">单人迷宫怎么玩</h2>
+        <button id="btn-single-tutorial-close" class="modal-close-btn" type="button" aria-label="关闭单人玩法教学">×</button>
+      </div>
+      <div class="tutorial-hero">
+        <img src="assets/naiwa_character.png?v=20261216-naiwa24" alt="奶娃">
+        <div>
+          <span class="tutorial-kicker">单人规则</span>
+          <h3>奶娃的百关农场迷宫</h3>
+          <p>使用 <strong id="single-tutorial-keys">W / A / S / D</strong> 移动，不能穿墙。</p>
+        </div>
+      </div>
+      <ul class="tutorial-list">
+        <li><strong>目标：</strong>沿必经路线收集 2 颗星星，再走到终点金星；结算按 2 颗路径星 + 终点星共 3 星。</li>
+        <li><strong>机关：</strong>大炮开火前有红框预警；机关鸡会先黄框预警、再短暂啄击，安全时会亮绿色小点。</li>
+        <li><strong>草垛：</strong>把草垛推到压力板上可打开木栅栏；走错机关会被直接重开。</li>
+        <li><strong>失败：</strong>被炮弹或机关鸡击中会立即失败并重新开始；失败弹窗只显示失败标志，不播放笑声音频。</li>
+        <li><strong>改键：</strong>首页、关卡或游戏里的「设置」可以修改移动键、音效和存档。</li>
+      </ul>
+      <div class="tutorial-actions">
+        <button id="btn-single-tutorial-confirm" class="pixel-btn primary" type="button">学会了，开始关卡1</button>
+        <button id="btn-single-tutorial-back" class="pixel-btn secondary" type="button">返回</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 双人玩法教学：开始前必看 -->
+  <div id="coop-tutorial-modal" class="modal tutorial-modal" hidden>
+    <div class="modal-backdrop" aria-hidden="true"></div>
+    <div class="pixel-panel tutorial-panel coop-tutorial-panel" role="dialog" aria-modal="true" aria-labelledby="coop-tutorial-title">
+      <div class="win-ribbon">HOW TO CO-OP</div>
+      <div class="tutorial-heading">
+        <h2 id="coop-tutorial-title">双人合作怎么玩</h2>
+        <button id="btn-coop-tutorial-close" class="modal-close-btn" type="button" aria-label="关闭双人玩法教学">×</button>
+      </div>
+      <div class="coop-tutorial-roles">
+        <div class="coop-tutorial-role naiwa-role">
+          <img src="assets/naiwa_character.png?v=20261216-naiwa24" alt="奶娃">
+          <div>
+            <strong>奶娃</strong>
+            <kbd id="coop-tutorial-naiwa-keys">W / A / S / D</kbd>
+            <p>能碰金色岩浆，不能碰蓝色寒水；力气大，能推草垛。</p>
+          </div>
+        </div>
+        <div class="coop-tutorial-role naigou-role">
+          <img src="assets/naigou_character.png?v=20261216-naiwa24" alt="奶狗">
+          <div>
+            <strong>奶狗</strong>
+            <kbd id="coop-tutorial-naigou-keys">↑ / ← / ↓ / →</kbd>
+            <p>能碰蓝色寒水，不能碰金色岩浆；能按炮台开关、拿蓝钥匙。</p>
+          </div>
+        </div>
+      </div>
+      <ul class="tutorial-list">
+        <li><strong>通关：</strong>奶娃和奶狗各有自己的出口，两个人必须都走到出口才算通关。</li>
+        <li><strong>分色：</strong>奶娃能碰金色岩浆，奶狗能碰蓝色寒水；谁碰反了都会失败。泥沼和尖刺两个人碰到都会失败。</li>
+        <li><strong>桥与拉杆：</strong>普通机关板或拉杆维持桥面，队友没过桥就松开/关掉会把他摔进桥底；「双板闸门」关里两人同时踩住两块板时双桥保持打开；离开机关板后才开始计时 4 秒，时间一到桥会收起，站在桥上的队友会掉下去。</li>
+        <li><strong>友尽机关：</strong>草垛再推一步会掉进泥里；奶狗按住炮台开关时，奶娃站在炮线上会被轰飞；交换蘑菇会把两人换位。</li>
+        <li><strong>收集与改键：</strong>每一关都有 3 颗星，奶娃和奶狗都可以捡；拿得越多结算星级越高。按键可在「双人按键」里修改。</li>
+      </ul>
+      <div class="tutorial-actions">
+        <button id="btn-coop-tutorial-confirm" class="pixel-btn primary" type="button">学会了，开始合作1</button>
+        <button id="btn-coop-tutorial-back" class="pixel-btn secondary" type="button">先看看关卡</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="pixel-toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">这个像素迷宫需要启用 JavaScript 才能游玩。</div>
+  </noscript>
+  <script src="game.js?v=20261216-naiwa24"></script>
+  <script src="coop-core.js?v=20261216-naiwa24"></script>
+  <script src="coop-ui.js?v=20261216-naiwa24"></script>
+  <script src="cover-chickens.js?v=20261216-naiwa24"></script>
+</body>
+</html>
