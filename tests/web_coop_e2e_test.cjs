@@ -360,11 +360,20 @@ function codeMeta(code) {
   assert.strictEqual(wonAgain.game.won, true, 'win modal stays open');
   assert.strictEqual(await evalJS("window.HeijingCoop.runtime.getState().progress.unlocked"), 2, 'win recorded');
   const laugh = await evalJS("window.HeijingCoop.runtime.getLaughVideoState()");
-  assert(laugh && laugh.src.includes('naiwa_laugh_alpha.webm'), 'coop win uses transparent naiwa laugh clip');
-  assert.strictEqual(laugh.paused, false, 'coop win video plays');
-  assert.strictEqual(laugh.muted, false, 'coop win video keeps original sound');
-  assert(laugh.duration > 5.0 && laugh.error === 0, 'coop win video loaded');
-  assert.strictEqual(await evalJS("document.querySelector('#coop-win-modal video') !== null"), true, 'win modal includes laugh video');
+  assert(laugh && laugh.src.includes('naiwa_laugh_alpha.webm'), 'coop win keeps the original naiwa laughter audio track');
+  assert.strictEqual(laugh.paused, false, 'coop win laughter audio plays');
+  assert.strictEqual(laugh.muted, false, 'coop win keeps original sound');
+  assert(laugh.duration > 5.0 && laugh.error === 0, 'coop win laughter audio loaded');
+  const coopWinPhoto = await evalJS(`(() => {
+    const img = document.querySelector('#coop-win-naiwa-photo');
+    const st = getComputedStyle(img);
+    const dog = document.querySelector('#coop-celebrate-dog');
+    const vid = getComputedStyle(document.querySelector('#coop-laugh-video'));
+    return { complete: img.complete, nw: img.naturalWidth, nh: img.naturalHeight, src: img.currentSrc || img.src, display: st.display, animation: st.animationName, state: st.animationPlayState, height: Math.round(img.getBoundingClientRect().height), dogVisible: !!dog && getComputedStyle(dog).display !== 'none', videoOpacity: vid.opacity };
+  })()`);
+  assert(coopWinPhoto.complete && coopWinPhoto.src.includes('naiwa_win.png') && coopWinPhoto.nw === 641 && coopWinPhoto.nh === 1226, 'coop win uses the complete 奶娃照片 cutout');
+  assert(coopWinPhoto.display === 'block' && coopWinPhoto.animation === 'naiwaWinLaugh' && coopWinPhoto.state === 'running' && coopWinPhoto.height >= 195 && coopWinPhoto.height <= 290, 'coop settlement animates the repaired 奶娃 at a complete visible size: ' + JSON.stringify(coopWinPhoto));
+  assert(coopWinPhoto.dogVisible && coopWinPhoto.videoOpacity === '0', '奶狗 still celebrates beside the repaired 奶娃, while the old video picture stays hidden');
   assert.strictEqual(await evalJS("document.querySelectorAll('#coop-win-stars .pixel-star.filled').length"), coopRecordStars, 'win modal shows actual earned star count');
 
   // Next level button opens coop 2, then back to level list.
