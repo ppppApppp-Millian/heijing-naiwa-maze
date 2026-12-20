@@ -42,12 +42,12 @@ def main():
     arr[..., 1] = np.clip(arr[..., 1] * 1.035 + 0.010, 0.0, 1.0)
     arr[..., 2] = np.clip(arr[..., 2] * 0.985 + 0.004, 0.0, 1.0)
     im = Image.fromarray(np.clip(arr * 255.0, 0, 255).astype(np.uint8), "RGB")
+    # 640x360 is the true pixel grid. CSS stretches it with image-rendering:
+    # pixelated, which looks identical to a pre-upscaled 1280x720 file but cuts
+    # the homepage hero from ~450 KB PNG to roughly 42 KB WebP.
     pixels = im.resize((640, 360), Image.Resampling.LANCZOS)
-    crisp = pixels.resize((1280, 720), Image.Resampling.NEAREST)
-    # Lossy WebP keeps the 2x2 pixel blocks crisp while shrinking the homepage
-    # hero from ~450 KB PNG to roughly 90 KB, so it paints quickly on GitHub Pages.
-    crisp.save(OUT, "WEBP", quality=82, method=6)
-    print("wrote", OUT.name, crisp.size, OUT.stat().st_size)
+    pixels.save(OUT, "WEBP", quality=84, method=6)
+    print("wrote", OUT.name, pixels.size, OUT.stat().st_size)
 
 
 if __name__ == "__main__":
