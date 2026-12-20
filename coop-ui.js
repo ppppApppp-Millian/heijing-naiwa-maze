@@ -4,7 +4,7 @@
   if (!Core) throw new Error('coop-core.js must load before coop-ui.js');
 
   const TILE = Core.TILE;
-  const ASSET_VERSION = '20261216-naiwa28';
+  const ASSET_VERSION = '20261216-naiwa29';
   const THEME_COLORS = {
     doublePlate: { wall: '#4b7d42', path: '#e4bb70', accent: '#ffcf56' },
     colorRoute: { wall: '#3e7d86', path: '#e7c985', accent: '#7bdcf0' },
