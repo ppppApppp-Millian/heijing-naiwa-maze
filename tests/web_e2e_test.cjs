@@ -207,7 +207,7 @@ async function main() {
   assert(bootLoading.imageLoading.length >= 4 && bootLoading.imageLoading.every(v => v === 'lazy'), 'hidden tutorial and win photos are lazy-loaded instead of competing with the hero background');
   const heroFile = path.join(ROOT, '..', 'web', 'assets', 'home_minecraft_meadow_bg.webp');
   const heroBytes = fs.statSync(heroFile).size;
-  assert(heroBytes < 120 * 1024, 'optimized meadow background stays below 120 KB instead of the old 450 KB PNG: ' + heroBytes);
+  assert(heroBytes < 60 * 1024, 'optimized 640x360 meadow WebP stays below 60 KB instead of the old 450 KB PNG: ' + heroBytes);
   assert.strictEqual(fs.existsSync(path.join(ROOT, '..', 'web', 'assets', 'home_minecraft_meadow_bg.png')), false, 'slow old PNG hero is removed from the deployed web assets');
 
   // Pixel chickens: several wander across the grass, then stop and peck the ground.

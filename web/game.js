@@ -3440,7 +3440,7 @@
     cacheElements();
     naiwaSprite = new Image();
     naiwaSprite.onerror = function () { naiwaSpriteFailed = true; };
-    naiwaSprite.src = 'assets/naiwa_maze.png?v=20261216-naiwa27';
+    naiwaSprite.src = 'assets/naiwa_maze.png?v=20261216-naiwa28';
     progress = loadProgress();
     audio = createAudioEngine();
     audio.setEnabled(progress.soundOn);

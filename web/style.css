@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Zpix";
-  src: url("assets/fonts/zpix.woff2?v=20261216-naiwa27") format("woff2");
+  src: url("assets/fonts/zpix.woff2?v=20261216-naiwa28") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -182,7 +182,7 @@ kbd {
 }
 .cover-screen .cover-art {
   position: absolute; inset: 0; z-index: 0; background-color: #6fb567;
-  background-image: url("assets/home_minecraft_meadow_bg.webp?v=20261216-naiwa27");
+  background-image: url("assets/home_minecraft_meadow_bg.webp?v=20261216-naiwa28");
   background-size: cover; background-position: center 50%; background-repeat: no-repeat;
   image-rendering: pixelated;
 }
