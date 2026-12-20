@@ -1,0 +1,16 @@
+# Godot generated cache
+.godot/
+
+# Local Codex / editor metadata
+.codex/
+
+# Local browser profiles and test screenshots
+.chrome-*/
+tests/web_shots/
+tests/web_mobile_*.png
+
+# Temporary tool downloads
+web/tools/_*
+*.tmp
+Thumbs.db
+.DS_Store

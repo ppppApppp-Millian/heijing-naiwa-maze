@@ -1,0 +1,198 @@
+{
+  "version": 2,
+  "levels": [
+    {
+      "index": 1,
+      "id": "level_1_maze4",
+      "title": "迷宫4",
+      "tagline": "标准方格 · 起点冲锋",
+      "detail": "15×15 方格，路线清晰直接",
+      "image": "res://assets/levels/level_1_maze4.jpg",
+      "image_width": 828,
+      "image_height": 837,
+      "region": {
+        "type": "rect",
+        "x": 21,
+        "y": 23,
+        "w": 789,
+        "h": 788
+      },
+      "start": [
+        416,
+        44
+      ],
+      "goal": [
+        416,
+        788
+      ],
+      "stars": [
+        [
+          718,
+          274
+        ],
+        [
+          664,
+          612
+        ]
+      ],
+      "star_size": 48,
+      "collision_radius": 5.5,
+      "speed": 178,
+      "path_pixels": 1596.0
+    },
+    {
+      "index": 2,
+      "id": "level_2_maze2",
+      "title": "迷宫2",
+      "tagline": "环形回廊 · 旋转深入",
+      "detail": "圆形迷宫，从外圈进入中心",
+      "image": "res://assets/levels/level_2_maze2.jpg",
+      "image_width": 1200,
+      "image_height": 1129,
+      "region": {
+        "type": "circle",
+        "cx": 606,
+        "cy": 574,
+        "radius": 505
+      },
+      "start": [
+        310,
+        234
+      ],
+      "goal": [
+        606,
+        574
+      ],
+      "stars": [
+        [
+          718,
+          368
+        ],
+        [
+          958,
+          758
+        ]
+      ],
+      "star_size": 36,
+      "collision_radius": 5.0,
+      "speed": 154,
+      "path_pixels": 2644.0
+    },
+    {
+      "index": 3,
+      "id": "level_3_maze1",
+      "title": "迷宫1",
+      "tagline": "环形回廊 · 左侧入口",
+      "detail": "从左侧入口穿过圆环抵达中心",
+      "image": "res://assets/levels/level_3_maze1.jpg",
+      "image_width": 1200,
+      "image_height": 1112,
+      "region": {
+        "type": "circle",
+        "cx": 600,
+        "cy": 560,
+        "radius": 505
+      },
+      "start": [
+        104,
+        588
+      ],
+      "goal": [
+        600,
+        560
+      ],
+      "stars": [
+        [
+          366,
+          668
+        ],
+        [
+          992,
+          448
+        ]
+      ],
+      "star_size": 36,
+      "collision_radius": 5.0,
+      "speed": 154,
+      "path_pixels": 6088.0
+    },
+    {
+      "index": 4,
+      "id": "level_4_maze3",
+      "title": "迷宫3",
+      "tagline": "高密度方格 · 漫长征途",
+      "detail": "35×35 细密通道，考验方向感",
+      "image": "res://assets/levels/level_4_maze3.jpg",
+      "image_width": 1200,
+      "image_height": 1111,
+      "region": {
+        "type": "rect",
+        "x": 92,
+        "y": 50,
+        "w": 1016,
+        "h": 1016
+      },
+      "start": [
+        101,
+        59
+      ],
+      "goal": [
+        1099,
+        1057
+      ],
+      "stars": [
+        [
+          754,
+          418
+        ],
+        [
+          366,
+          534
+        ]
+      ],
+      "star_size": 42,
+      "collision_radius": 4.5,
+      "speed": 148,
+      "path_pixels": 14304.0
+    },
+    {
+      "index": 5,
+      "id": "level_5_current",
+      "title": "原图迷宫",
+      "tagline": "最终试炼 · 当前 Godot 迷宫",
+      "detail": "20×20 经典唯一通路，抵达下方终点",
+      "image": "res://assets/levels/level_5_current.jpg",
+      "image_width": 1200,
+      "image_height": 1228,
+      "region": {
+        "type": "rect",
+        "x": 25,
+        "y": 43,
+        "w": 1128,
+        "h": 1128
+      },
+      "start": [
+        560,
+        65
+      ],
+      "goal": [
+        617,
+        1148
+      ],
+      "stars": [
+        [
+          1102,
+          138
+        ],
+        [
+          700,
+          538
+        ]
+      ],
+      "star_size": 48,
+      "collision_radius": 6.5,
+      "speed": 184,
+      "path_pixels": 6044.0
+    }
+  ]
+}
