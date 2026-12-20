@@ -183,7 +183,7 @@ async function main() {
   assert(/Zpix/i.test(coverLayout.mainFont) && /Zpix/i.test(coverLayout.tailFont) && coverLayout.fonts.zpi && coverLayout.fonts.main, 'bundled pixel font renders the cover title');
   assert(coverLayout.mainWeight === '400' && coverLayout.tailWeight === '400' && coverLayout.mainStroke === '0px', 'pixel title uses crisp regular strokes without blurry heavy black outline');
   assert.notStrictEqual(coverLayout.mainColor, coverLayout.tailColor, 'cream and golden title words keep clear two-tone contrast');
-  assert(coverLayout.artImage.includes('home_minecraft_meadow_bg.png') && coverLayout.artRendering === 'pixelated', 'cover background uses the downloaded pure grassland Minecraft scenery processed into pixel art');
+  assert(coverLayout.artImage.includes('home_minecraft_meadow_bg.webp') && coverLayout.artRendering === 'pixelated', 'cover background uses the downloaded pure grassland Minecraft scenery processed into pixel art');
   assert(!/keyart_source|home_minecraft_bg\.png/.test(coverLayout.artImage) && coverLayout.coverImages === 0, 'Steve or Naigou character art is not placed on the scenic cover');
   assert.strictEqual(coverLayout.chickenCanvas, 1, 'cover has one transparent pixel-chicken overlay canvas');
   assert(coverLayout.chickenZ === '2' && coverLayout.contentZ === '3' && coverLayout.chickenPointer === 'none' && coverLayout.chickenRendering === 'pixelated', 'chicken canvas sits behind the UI, ignores pointer input and keeps hard pixel edges');
@@ -193,6 +193,22 @@ async function main() {
   assert(coverLayout.progressBg.includes('linear-gradient') && coverLayout.progressBg.includes('rgb(215, 192, 134)'), 'progress panel uses the same tan parchment palette');
   assert.strictEqual(coverLayout.startColor, 'rgb(255, 247, 189)', 'primary button uses the bright cream-yellow pixel lettering');
   assert.strictEqual(coverLayout.coopColor, 'rgb(255, 242, 170)', 'co-op button uses the bright cream-yellow pixel lettering');
+  const bootLoading = await evalJS(`(() => {
+    const pre = document.querySelector('link[rel="preload"][as="image"]');
+    return {
+      preloadHref: pre ? (pre.getAttribute('href') || '') : '',
+      preloadPriority: pre ? (pre.getAttribute('fetchpriority') || '') : '',
+      videoPreloads: Array.from(document.querySelectorAll('video')).map(v => v.preload),
+      imageLoading: Array.from(document.querySelectorAll('img')).map(i => i.loading)
+    };
+  })()`);
+  assert(bootLoading.preloadHref.includes('home_minecraft_meadow_bg.webp') && bootLoading.preloadPriority === 'high', 'compact WebP meadow is preloaded at high priority before CSS finishes');
+  assert(bootLoading.videoPreloads.length >= 2 && bootLoading.videoPreloads.every(v => v === 'none'), 'hidden win videos no longer download half a megabyte during first homepage paint');
+  assert(bootLoading.imageLoading.length >= 4 && bootLoading.imageLoading.every(v => v === 'lazy'), 'hidden tutorial and win photos are lazy-loaded instead of competing with the hero background');
+  const heroFile = path.join(ROOT, '..', 'web', 'assets', 'home_minecraft_meadow_bg.webp');
+  const heroBytes = fs.statSync(heroFile).size;
+  assert(heroBytes < 120 * 1024, 'optimized meadow background stays below 120 KB instead of the old 450 KB PNG: ' + heroBytes);
+  assert.strictEqual(fs.existsSync(path.join(ROOT, '..', 'web', 'assets', 'home_minecraft_meadow_bg.png')), false, 'slow old PNG hero is removed from the deployed web assets');
 
   // Pixel chickens: several wander across the grass, then stop and peck the ground.
   await waitFor("window.HeijingCoverChickens && window.HeijingCoverChickens.getState().width > 0");
@@ -473,11 +489,15 @@ async function main() {
       if (a > 128 && r > 120 && r > g + 8 && r > b + 30) warm++;
       if (a > 128 && r + g + b > 210) bright++;
     }
-    return { complete: img.complete, nw: img.naturalWidth, nh: img.naturalHeight, src: img.currentSrc || img.src, display: st.display, opacity: st.opacity, bg: st.backgroundColor, border: st.borderTopWidth, animation: st.animationName, playState: st.animationPlayState, cw: c.width, ch: c.height, solid, warm, bright, edgeOpaque, margins: [minX, minY, c.width - 1 - maxX, c.height - 1 - maxY] };
+    const anim = img.getAnimations()[0];
+    const frames = anim ? anim.effect.getKeyframes().map(k => String(k.transform || '')) : [];
+    return { complete: img.complete, nw: img.naturalWidth, nh: img.naturalHeight, src: img.currentSrc || img.src, display: st.display, opacity: st.opacity, bg: st.backgroundColor, border: st.borderTopWidth, animation: st.animationName, playState: st.animationPlayState, animationDuration: st.animationDuration, animationEasing: st.animationTimingFunction, frames, cw: c.width, ch: c.height, solid, warm, bright, edgeOpaque, margins: [minX, minY, c.width - 1 - maxX, c.height - 1 - maxY] };
   })()`);
   assert(winPhoto.complete && winPhoto.src.includes('naiwa_win.png') && winPhoto.nw === 641 && winPhoto.nh === 1226, 'victory uses the new full-body 奶娃 cutout rebuilt from 奶娃照片.jpg: ' + JSON.stringify({ nw: winPhoto.nw, nh: winPhoto.nh, src: winPhoto.src }));
   assert(winPhoto.display === 'block' && winPhoto.opacity === '1' && winPhoto.bg === 'rgba(0, 0, 0, 0)' && winPhoto.border === '0px', 'visible victory character is the transparent 奶娃 cutout without any background rectangle');
-  assert(winPhoto.animation === 'naiwaWinLaugh' && winPhoto.playState === 'running', 'rebuilt 奶娃 plays the belly-laugh bounce animation on the settlement screen');
+  assert(winPhoto.animation === 'naiwaWinLaugh' && winPhoto.playState === 'running' && winPhoto.animationDuration === '0.84s' && winPhoto.animationEasing === 'ease-in-out', 'rebuilt 奶娃 plays the smooth belly-laugh animation on the settlement screen');
+  const rockingFrames = winPhoto.frames.join(' | ');
+  assert(rockingFrames.includes('rotate(-5.4deg)') && rockingFrames.includes('rotate(6deg)') && winPhoto.frames.length >= 9, 'victory motion clearly rocks forward and backward around the feet like the previous laugh clip: ' + rockingFrames.slice(0, 260));
   assert(winPhoto.margins.every(m => m >= 8) && winPhoto.edgeOpaque === 0, '奶娃照片 cutout keeps transparent safety margins on all four sides so the body is never clipped: ' + JSON.stringify(winPhoto.margins));
   assert(winPhoto.solid > winPhoto.cw * winPhoto.ch * 0.35 && winPhoto.warm > 100000 && winPhoto.bright > 100000, 'settlement cutout contains the complete warm golden 奶娃 body: ' + JSON.stringify({ solid: winPhoto.solid, warm: winPhoto.warm, bright: winPhoto.bright }));
   const hiddenAudioVisual = await evalJS("(() => { const s=getComputedStyle(document.querySelector('#laugh-video')); return {position:s.position,opacity:s.opacity}; })()");

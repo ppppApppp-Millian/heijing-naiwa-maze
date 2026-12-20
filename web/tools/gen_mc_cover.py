@@ -15,7 +15,7 @@ import numpy as np
 WEB = Path(__file__).resolve().parents[1]
 ASSETS = WEB / "assets"
 SRC = ASSETS / "minecraft_meadow_source.webp"
-OUT = ASSETS / "home_minecraft_meadow_bg.png"
+OUT = ASSETS / "home_minecraft_meadow_bg.webp"
 
 
 def main():
@@ -44,7 +44,9 @@ def main():
     im = Image.fromarray(np.clip(arr * 255.0, 0, 255).astype(np.uint8), "RGB")
     pixels = im.resize((640, 360), Image.Resampling.LANCZOS)
     crisp = pixels.resize((1280, 720), Image.Resampling.NEAREST)
-    crisp.save(OUT, optimize=True)
+    # Lossy WebP keeps the 2x2 pixel blocks crisp while shrinking the homepage
+    # hero from ~450 KB PNG to roughly 90 KB, so it paints quickly on GitHub Pages.
+    crisp.save(OUT, "WEBP", quality=82, method=6)
     print("wrote", OUT.name, crisp.size, OUT.stat().st_size)
 
 

@@ -35,7 +35,7 @@ class CDP {
   assert(cover.btn.l >= 0 && cover.btn.r <= cover.iw + 1 && cover.btn.w >= 300, 'primary CTA fits mobile viewport');
   assert(cover.brand === 0 && cover.tagline === 0, 'mobile cover also removes the brand chip and feature tagline');
   assert(/Zpix/i.test(cover.font) && /Zpix/i.test(cover.btnFont) && /Zpix/i.test(cover.coopFont), 'mobile cover uses the Zpix pixel font');
-  assert(cover.art.includes('home_minecraft_meadow_bg.png'), 'mobile cover uses the scenery-only Minecraft meadow background');
+  assert(cover.art.includes('home_minecraft_meadow_bg.webp'), 'mobile cover uses the scenery-only Minecraft meadow background');
   assert(cover.images === 0 && cover.chickenCanvas === 1 && cover.chickenPointer === 'none', 'mobile cover keeps scenery only and layers the non-interactive chicken canvas');
   await waitFor("window.HeijingCoverChickens && window.HeijingCoverChickens.getState().width > 0");
   const mobileFlock = await evalJS("window.HeijingCoverChickens.getState()");
