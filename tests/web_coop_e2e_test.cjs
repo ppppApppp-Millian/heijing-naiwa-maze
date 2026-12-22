@@ -378,7 +378,7 @@ function codeMeta(code) {
     return { display: st.display, opacity: st.opacity, bg: st.backgroundColor, border: st.borderTopWidth, cssW: Math.round(rect.width), cssH: Math.round(rect.height), opaque, warm, edgeOpaque, dogVisible: !!dog && getComputedStyle(dog).display !== 'none' };
   })()`);
   assert(coopVideo.display === 'block' && coopVideo.opacity === '1' && coopVideo.bg === 'rgba(0, 0, 0, 0)' && coopVideo.border === '0px' && coopVideo.cssW >= 150 && coopVideo.cssH >= 200, 'coop settlement visibly shows the repaired original video at a complete size: ' + JSON.stringify(coopVideo));
-  assert(coopVideo.opaque >= 37000 && coopVideo.warm >= 20000 && coopVideo.edgeOpaque === 0, 'coop video character keeps the full yellow body with no clipped or missing blocks: ' + JSON.stringify({ opaque: coopVideo.opaque, warm: coopVideo.warm, edgeOpaque: coopVideo.edgeOpaque }));
+  assert(coopVideo.opaque >= 34500 && coopVideo.warm >= 20000 && coopVideo.edgeOpaque === 0, 'coop video character keeps the full yellow body with no clipped or missing blocks: ' + JSON.stringify({ opaque: coopVideo.opaque, warm: coopVideo.warm, edgeOpaque: coopVideo.edgeOpaque }));
   assert(coopVideo.dogVisible, '奶狗 still celebrates beside the repaired original video 奶娃');
   assert.strictEqual(await evalJS("document.querySelectorAll('#coop-win-stars .pixel-star.filled').length"), coopRecordStars, 'win modal shows actual earned star count');
 

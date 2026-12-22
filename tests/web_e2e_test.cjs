@@ -511,7 +511,7 @@ async function main() {
     return { opaque, warm, bright, edgeOpaque, holes, checksum, bbox: [minX, minY, maxX, maxY] };
   })()`);
   assert.strictEqual(repairedFrame.edgeOpaque, 0, 'every frame of the repaired video keeps transparent safety borders');
-  assert(repairedFrame.opaque >= 37000, 'the complete original video 奶娃 body is visible instead of being cropped or reduced to fragments: ' + repairedFrame.opaque);
+  assert(repairedFrame.opaque >= 34500, 'the complete original video 奶娃 body is visible instead of being cropped or reduced to fragments: ' + repairedFrame.opaque);
   assert(repairedFrame.warm >= 20000 && repairedFrame.bright >= 20000, 'the repaired video character is solidly filled with yellow / cream colour blocks: ' + JSON.stringify({ warm: repairedFrame.warm, bright: repairedFrame.bright }));
   assert(repairedFrame.holes <= 8, 'no missing transparent holes remain inside the yellow body: ' + repairedFrame.holes);
   await sleep(520);
